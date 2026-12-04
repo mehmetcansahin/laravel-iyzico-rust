@@ -6,6 +6,7 @@ rust-version = "1.99"
 authors = ["Mehmet Can Şahin <sahinmcan@gmail.com>"]
 description = "iyzico payments for Laravel Rust: signed API client, 3D Secure, checkout form, stored cards, refunds, and verified callbacks and webhooks"
 license = "MIT"
+repository = "https://github.com/mehmetcansahin/laravel-iyzico-rust"
 readme = "README.md"
 keywords = ["laravel", "iyzico", "payments", "turkey", "3dsecure"]
 categories = ["web-programming", "api-bindings"]
