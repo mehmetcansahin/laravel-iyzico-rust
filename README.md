@@ -13,12 +13,16 @@ A community package, not affiliated with iyzico or Laravel. Built from iyzico's 
 - Requests go through Laravel's HTTP client, so `client::fake()` intercepts them in your tests.
 - Card numbers, CVCs, and keys never appear in `Debug` output.
 
+> [!WARNING]
+> **Beta.** This is the first release, built on Laravel Rust 0.1, which is itself in beta: expect breaking changes
+> before 1.0. It's tested against iyzico's sandbox, but it hasn't processed live payments yet. Before relying on it,
+> make a small live payment and refund it, and check that your webhook endpoint receives and verifies iyzico's
+> notifications.
+
 ## Installation
 
-The crate isn't on crates.io yet (`publish = false`). Add it from a checkout next to your application:
-
 ```shell
-cargo add laravel-iyzico --path ../laravel-iyzico
+cargo add laravel-iyzico
 ```
 
 Register the provider in `src/app.rs`:

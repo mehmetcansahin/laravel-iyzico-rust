@@ -5,6 +5,8 @@ All notable changes to `laravel-iyzico` are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-04
+
 ### Added
 
 - `IyzicoServiceProvider`, the `IyzicoConfig` section (`IYZICO_API_KEY`, `IYZICO_SECRET_KEY`, `IYZICO_BASE_URL`,
@@ -16,3 +18,6 @@ All notable changes to `laravel-iyzico` are documented here. The format follows
 - Stored cards: `create_card`, `cards`, and `delete_card`.
 - `installments` and `bin` lookups.
 - The `Webhook` extractor, which verifies `X-IYZ-SIGNATURE-V3`.
+
+[Unreleased]: https://github.com/mehmetcansahin/laravel-iyzico-rust/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/mehmetcansahin/laravel-iyzico-rust/releases/tag/v0.1.0
