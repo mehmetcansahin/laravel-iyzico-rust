@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly, to catch iyzico sandbox changes and new laravel-rust releases.
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint:
+    name: Format, clippy, and docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo doc --no-deps --locked
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked
+
+  msrv:
+    name: Minimum Rust version (1.99)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.99
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --all-targets --locked
+
+  package:
+    name: Package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo package --locked
+
+  latest-dependencies:
+    name: Tests against the latest dependencies
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo update
+      - run: cargo test
+
+  sandbox:
+    name: iyzico sandbox
+    # Pull requests from forks don't receive secrets.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      IYZICO_SANDBOX_API_KEY: ${{ secrets.IYZICO_SANDBOX_API_KEY }}
+      IYZICO_SANDBOX_SECRET_KEY: ${{ secrets.IYZICO_SANDBOX_SECRET_KEY }}
+    steps:
+      - name: Skip without sandbox credentials
+        id: credentials
+        run: |
+          if [ -n "$IYZICO_SANDBOX_API_KEY" ] && [ -n "$IYZICO_SANDBOX_SECRET_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Set the IYZICO_SANDBOX_API_KEY and IYZICO_SANDBOX_SECRET_KEY secrets to run the sandbox tests."
+          fi
+      - uses: actions/checkout@v7
+        if: steps.credentials.outputs.present == 'true'
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.credentials.outputs.present == 'true'
+      - uses: Swatinem/rust-cache@v2
+        if: steps.credentials.outputs.present == 'true'
+      - run: cargo test --locked --test sandbox -- --ignored
+        if: steps.credentials.outputs.present == 'true'

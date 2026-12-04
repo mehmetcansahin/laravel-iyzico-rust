@@ -1,0 +1,37 @@
+[package]
+name = "laravel-iyzico"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+authors = ["Mehmet Can Şahin <sahinmcan@gmail.com>"]
+description = "iyzico payments for Laravel Rust: signed API client, 3D Secure, checkout form, stored cards, refunds, and verified callbacks and webhooks"
+license = "MIT"
+readme = "README.md"
+keywords = ["laravel", "iyzico", "payments", "turkey", "3dsecure"]
+categories = ["web-programming", "api-bindings"]
+include = ["/src/", "/tests/", "/README.md", "/LICENSE.md", "/CHANGELOG.md"]
+publish = false
+
+[lib]
+name = "laravel_iyzico"
+
+[dependencies]
+base64 = "0.23"
+hex = "0.4"
+hmac = "0.13"
+laravel-rust = { version = "0.1.5", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_urlencoded = "0.7"
+sha2 = "0.11"
+thiserror = "2"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# The framework's provider trait is async; synchronous implementations keep its syntax.
+unused_async_trait_impl = "allow"
